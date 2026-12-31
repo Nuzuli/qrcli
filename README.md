@@ -23,6 +23,14 @@ Print a QR code straight in your terminal:
 qrcli "https://example.com"
 ```
 
+Any free text works too — `--teks` is handy for words that start with a
+dash, and `--ukuran` makes the terminal code bigger (1-4):
+
+```bash
+qrcli --teks "Halo dunia, ini teks bebas!"
+qrcli --teks "Halo" --ukuran 2
+```
+
 Save it as an image instead (PNG or SVG, picked from the file name):
 
 ```bash
@@ -48,6 +56,8 @@ Android cameras — point a phone at it and it offers to join the network.
 --ecc L|M|Q|H       error-correction level (default: M)
 --scale N           pixels per module for image output (default: 10)
 --border N          quiet-zone width in modules (default: 4)
+--teks TEXT         free text to encode (instead of positional text)
+--ukuran N          terminal size 1-4, module drawn N x N (default: 1)
 ```
 
 Higher error correction (Q, H) keeps the code scannable when it's partly
