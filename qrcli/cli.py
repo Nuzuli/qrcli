@@ -2,6 +2,8 @@
 
 Usage:
     qrcli "https://example.com"            print the QR in the terminal
+    qrcli --teks "Halo dunia"              free-text QR (any words)
+    qrcli --teks "Halo" --ukuran 2         bigger terminal QR
     qrcli "Hello" -o hello.png             save a PNG (or .svg)
     qrcli wifi --ssid Home --password s3cret   Wi-Fi QR: scan to join
 
@@ -46,7 +48,7 @@ def _emit(payload: str, args: argparse.Namespace) -> int:
         print(f"qrcli: {exc}", file=sys.stderr)
         return 1
     if args.output is None:
-        print(to_terminal(qr, border=args.border))
+        print(to_terminal(qr, border=args.border, scale=args.ukuran))
         return 0
     fmt = args.format
     if fmt is None:
@@ -76,6 +78,11 @@ def _add_common(parser: argparse.ArgumentParser) -> None:
                              "(default: 10)")
     parser.add_argument("--border", type=int, default=4,
                         help="quiet-zone width in modules (default: 4)")
+    parser.add_argument("--ukuran", "--size", dest="ukuran", type=int,
+                        choices=(1, 2, 3, 4), default=1,
+                        help="terminal size: each module is drawn "
+                             "N x N (1-4, default: 1); image output "
+                             "uses --scale instead")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -103,12 +110,23 @@ def main(argv: list[str] | None = None) -> int:
         prog="qrcli",
         description="Make QR codes from the terminal. Zero dependencies, "
                     "fully offline. For a Wi-Fi code: qrcli wifi --ssid ...")
-    parser.add_argument("text", help="the text or URL to encode")
+    parser.add_argument("text", nargs="?",
+                        help="the text or URL to encode")
+    parser.add_argument("--teks", "--text", dest="teks",
+                        help="free text to encode (alternative to the "
+                             "positional text; handy for text that "
+                             "starts with a dash)")
     parser.add_argument("--version", action="version",
                         version=f"qrcli {__version__}")
     _add_common(parser)
     args = parser.parse_args(argv)
-    return _emit(args.text, args)
+    if args.text is not None and args.teks is not None:
+        parser.error("give the text once: positional or --teks, not both")
+    payload = args.teks if args.teks is not None else args.text
+    if payload is None:
+        parser.error('the following arguments are required: text '
+                     '(or --teks "...")')
+    return _emit(payload, args)
 
 
 if __name__ == "__main__":
