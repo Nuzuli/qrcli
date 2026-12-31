@@ -145,3 +145,44 @@ def test_cli_wifi(tmp_path):
 def test_cli_too_long(capsys):
     assert main(["x" * 5000]) == 1
     assert "qrcli:" in capsys.readouterr().err
+
+
+def test_render_terminal_scale():
+    qr = encode(b"https://example.com")
+    small = to_terminal(qr, border=2)
+    big = to_terminal(qr, border=2, scale=2)
+    assert all(len(line) == (qr.size + 4) * 2
+               for line in big.split("\n"))
+    assert len(big.split("\n")) > len(small.split("\n"))
+    with pytest.raises(ValueError):
+        to_terminal(qr, scale=0)
+
+
+def test_cli_teks_free_text(capsys):
+    assert main(["--teks", "Halo dunia, ini teks bebas!"]) == 0
+    assert "█" in capsys.readouterr().out
+    # Text starting with a dash works through --teks.
+    assert main(["--teks=-bukan-opsi"]) == 0
+
+
+def test_cli_teks_writes_png(tmp_path):
+    target = tmp_path / "teks.png"
+    assert main(["--teks", "Halo", "-o", str(target)]) == 0
+    assert target.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_cli_ukuran_terminal(capsys):
+    assert main(["--teks", "Halo", "--ukuran", "2"]) == 0
+    lines = capsys.readouterr().out.rstrip("\n").split("\n")
+    qr = encode(b"Halo")
+    assert all(len(line) == (qr.size + 8) * 2 for line in lines)
+
+
+def test_cli_text_and_teks_conflict():
+    with pytest.raises(SystemExit):
+        main(["hello", "--teks", "halo"])
+
+
+def test_cli_no_text():
+    with pytest.raises(SystemExit):
+        main([])
