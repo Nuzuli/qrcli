@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-31
+
+### Added
+
+- Free-text mode: `qrcli --teks "Halo dunia"` (alias `--text`) encodes any
+  words, including text that starts with a dash; the positional text still
+  works as before.
+- Terminal size: `--ukuran N` (alias `--size`, 1-4) draws each module as an
+  N x N block in the terminal, easier to scan from a distance. Library
+  equivalent: `to_terminal(qr, scale=N)`.
+
 ## [0.1.0] - 2026-11-25
 
 ### Added
