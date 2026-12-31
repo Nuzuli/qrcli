@@ -26,13 +26,20 @@ def _padded_grid(qr: QrCode, border: int) -> list[list[bool]]:
     return grid
 
 
-def to_terminal(qr: QrCode, border: int = 2) -> str:
+def to_terminal(qr: QrCode, border: int = 2, scale: int = 1) -> str:
     """Render the QR as text using half-block characters.
 
     Two vertical modules are packed into one character cell, so the output
     looks square in a monospace terminal. Dark modules are the filled part.
+    ``scale`` enlarges every module to a ``scale`` x ``scale`` block, which
+    helps on small terminal fonts or when scanning from a distance.
     """
+    if scale < 1:
+        raise ValueError("scale must be at least 1")
     grid = _padded_grid(qr, border)
+    if scale > 1:
+        grid = [[cell for cell in row for _ in range(scale)]
+                for row in grid for _ in range(scale)]
     if len(grid) % 2 == 1:
         grid.append([False] * len(grid))
     lines = []
